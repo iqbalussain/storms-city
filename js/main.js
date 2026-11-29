@@ -1,87 +1,73 @@
 (function ($) {
     "use strict";
 
-    // Spinner
-    var spinner = function () {
-        setTimeout(function () {
-            if ($('#spinner').length > 0) {
-                $('#spinner').removeClass('show');
+    $(function () {
+        if (typeof WOW === "function") {
+            new WOW().init();
+        }
+
+        var $backToTop = $(".back-to-top");
+
+        $(window).on("scroll", function () {
+            if ($(this).scrollTop() > 300) {
+                $backToTop.fadeIn("slow");
+            } else {
+                $backToTop.fadeOut("slow");
             }
-        }, 1);
-    };
-    spinner();
-    
-    
-    // Initiate the wowjs
-    new WOW().init();
-
-
-    // Sticky Navbar
-    $(window).scroll(function () {
-        if ($(this).scrollTop() > 300) {
-            $('.sticky-top').addClass('shadow-sm').css('top', '0px');
-        } else {
-            $('.sticky-top').removeClass('shadow-sm').css('top', '-100px');
-        }
-    });
-
-
-    // Facts counter
-    $('[data-toggle="counter-up"]').counterUp({
-        delay: 10,
-        time: 2000
-    });
-
-
-    // Experience
-    $('.experience').waypoint(function () {
-        $('.progress .progress-bar').each(function () {
-            $(this).css("width", $(this).attr("aria-valuenow") + '%');
         });
-    }, {offset: '80%'});
-    
-    
-    // Back to top button
-    $(window).scroll(function () {
-        if ($(this).scrollTop() > 300) {
-            $('.back-to-top').fadeIn('slow');
-        } else {
-            $('.back-to-top').fadeOut('slow');
+
+        $backToTop.on("click", function (event) {
+            event.preventDefault();
+            $("html, body").animate({ scrollTop: 0 }, 700);
+        });
+
+        var form = document.getElementById("enquiry-form");
+        if (!form) {
+            return;
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            var formData = new FormData(form);
+            var fields = [
+                ["Name", formData.get("name")],
+                ["Phone", formData.get("phone")],
+                ["Email", formData.get("email") || "Not provided"],
+                ["Service", formData.get("service")],
+                ["Project details", formData.get("message")]
+            ];
+            var message = "Hello Stroms City, I'd like to enquire about a project.\n\n" +
+                fields.map(function (field) {
+                    return field[0] + ": " + field[1];
+                }).join("\n");
+            var number = form.dataset.whatsappNumber.replace(/\D/g, "");
+            var whatsappUrl = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+            var newWindow = window.open(whatsappUrl, "_blank");
+            var status = document.getElementById("enquiry-status");
+
+            if (!newWindow) {
+                status.textContent = "Your browser blocked the new tab. ";
+                var link = document.createElement("a");
+                link.href = whatsappUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Open your WhatsApp enquiry";
+                status.appendChild(link);
+                return;
+            }
+
+            newWindow.opener = null;
+            status.textContent = "Your message is ready in WhatsApp. Review it there and press Send.";
+        });
+
+        var year = document.getElementById("current-year");
+        if (year) {
+            year.textContent = new Date().getFullYear();
         }
     });
-    $('.back-to-top').click(function () {
-        $('html, body').animate({scrollTop: 0}, 1500, 'easeInOutExpo');
-        return false;
-    });
-
-
-    // Modal Video
-    var $videoSrc;
-    $('.btn-play').click(function () {
-        $videoSrc = $(this).data("src");
-    });
-    console.log($videoSrc);
-    $('#videoModal').on('shown.bs.modal', function (e) {
-        $("#video").attr('src', $videoSrc + "?autoplay=1&amp;modestbranding=1&amp;showinfo=0");
-    })
-    $('#videoModal').on('hide.bs.modal', function (e) {
-        $("#video").attr('src', $videoSrc);
-    })
-
-
-    // Testimonial carousel
-    $(".testimonial-carousel").owlCarousel({
-        autoplay: true,
-        smartSpeed: 1000,
-        items: 1,
-        loop: true,
-        dots: false,
-        nav: true,
-        navText : [
-            '<i class="bi bi-arrow-left"></i>',
-            '<i class="bi bi-arrow-right"></i>'
-        ]
-    });
-    
 })(jQuery);
-

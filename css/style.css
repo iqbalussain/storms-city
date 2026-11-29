@@ -573,3 +573,167 @@
 .copyright a:hover {
     color: var(--bs-primary);
 }
+
+/*** Stroms City ***/
+.skip-link {
+    position: absolute;
+    top: -50px;
+    left: 1rem;
+    z-index: 10000;
+    padding: .75rem 1rem;
+    color: #fff;
+    background: #111;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+.topbar a {
+    text-decoration: none;
+}
+
+.navbar.sticky-top {
+    top: 0;
+    z-index: 1020;
+}
+
+.navbar-brand {
+    font-family: Roboto, sans-serif;
+    font-size: 1.65rem;
+    letter-spacing: .04em;
+}
+
+.min-vh-75 {
+    min-height: 75vh;
+}
+
+.hero-section {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 75vh;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .86), rgba(0, 0, 0, .28)),
+        url("../img/carousel-1.jpg") center / cover no-repeat;
+}
+
+.hero-section .lead {
+    max-width: 700px;
+}
+
+.eyebrow {
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.py-6 {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+}
+
+.service-card {
+    overflow: hidden;
+    background: var(--bs-white);
+    box-shadow: 0 0 35px rgba(0, 0, 0, .07);
+}
+
+.service-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.project-cta {
+    background: linear-gradient(110deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .75)),
+        url("../img/carousel-2.jpg") center / cover no-repeat;
+}
+
+.contact-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+}
+
+.contact-detail > i {
+    color: var(--bs-primary);
+    font-size: 1.4rem;
+}
+
+.contact-detail a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.contact-detail a:hover {
+    color: var(--bs-primary);
+}
+
+.enquiry-form {
+    padding: 2rem;
+    background: #f7f7f7;
+}
+
+.enquiry-form .form-control,
+.enquiry-form .form-select {
+    min-height: 52px;
+    border: 1px solid #e5e5e5;
+    border-radius: 0;
+}
+
+.enquiry-form textarea.form-control {
+    min-height: auto;
+}
+
+.whatsapp-float {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1030;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .8rem 1.1rem;
+    border-radius: 50px;
+    color: #fff;
+    background: #25d366;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .22);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.whatsapp-float:hover,
+.whatsapp-float:focus {
+    color: #fff;
+    background: #1eae54;
+}
+
+.whatsapp-float i {
+    font-size: 1.4rem;
+}
+
+.back-to-top {
+    right: 24px;
+    bottom: 90px;
+}
+
+@media (max-width: 767.98px) {
+    .hero-section,
+    .min-vh-75 {
+        min-height: 620px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero-section .btn {
+        margin-bottom: .75rem;
+    }
+
+    .enquiry-form {
+        padding: 1.25rem;
+    }
+}
