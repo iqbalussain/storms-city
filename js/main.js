@@ -41,7 +41,7 @@
                 ["Service", formData.get("service")],
                 ["Project details", formData.get("message")]
             ];
-            var message = "Hello Stroms City, I'd like to enquire about a project.\n\n" +
+            var message = "Hello Storms City, I'd like to enquire about a project.\n\n" +
                 fields.map(function (field) {
                     return field[0] + ": " + field[1];
                 }).join("\n");
