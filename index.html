@@ -153,7 +153,9 @@
         <!-- 1. Hero Section -->
         <section class="sc-hero" id="home" aria-labelledby="hero-title">
             <div class="sc-hero-media" aria-hidden="true">
-                <img src="img/carousel-1.jpg" alt="" class="sc-hero-img" fetchpriority="high">
+                <img src="img/carousel-1.jpg" alt="" class="sc-hero-img is-active" fetchpriority="high">
+                <img src="img/carousel-2.jpg" alt="" class="sc-hero-img" loading="lazy">
+                <img src="img/carousel-3.jpg" alt="" class="sc-hero-img" loading="lazy">
                 <div class="sc-hero-overlay"></div>
                 <div class="sc-hero-grid"></div>
                 <div class="sc-hero-glow"></div>
@@ -209,6 +211,31 @@
                     <span class="sc-scroll-thumb"></span>
                 </span>
             </a>
+
+            <div class="sc-hero-slider" id="hero-slider" role="group" aria-label="Featured workshop images">
+                <div class="sc-hero-slide-caption" aria-live="polite" aria-atomic="true">
+                    <span class="sc-hero-slide-number" id="hero-slide-number">01</span>
+                    <span class="sc-hero-slide-title" id="hero-slide-title">BUILT FOR THE LONG RUN</span>
+                </div>
+                <div class="sc-hero-slide-controls">
+                    <button class="sc-hero-slide-arrow" id="hero-slide-prev" type="button"
+                        aria-label="Previous featured image">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="sc-hero-slide-dots" role="group" aria-label="Choose a featured image">
+                        <button class="sc-hero-slide-dot is-active" type="button" data-slide="0"
+                            aria-label="Show featured image 1" aria-pressed="true"></button>
+                        <button class="sc-hero-slide-dot" type="button" data-slide="1"
+                            aria-label="Show featured image 2" aria-pressed="false"></button>
+                        <button class="sc-hero-slide-dot" type="button" data-slide="2"
+                            aria-label="Show featured image 3" aria-pressed="false"></button>
+                    </div>
+                    <button class="sc-hero-slide-arrow" id="hero-slide-next" type="button"
+                        aria-label="Next featured image">
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- 2. About Section -->
@@ -920,9 +947,12 @@
         <i class="bi bi-arrow-up" aria-hidden="true"></i>
     </a>
 
-    <!-- GSAP + ScrollTrigger -->
+    <canvas class="sc-spark-canvas" id="spark-cursor-canvas" aria-hidden="true"></canvas>
+
+    <!-- Motion libraries -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" defer></script>
     <script src="js/main.js" defer></script>
 </body>
 

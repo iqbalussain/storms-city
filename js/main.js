@@ -12,7 +12,9 @@
         initServicePrefill();
         initGalleryFilterAndLightbox();
         initWhatsAppEnquiryForm();
+        initHeroSlider();
         initAnimations();
+        initSparkCursor();
     });
 
     /* ----------------------------------------------------------------------
@@ -336,6 +338,263 @@
     }
 
     /* ----------------------------------------------------------------------
+       Hero Image Slider
+       ---------------------------------------------------------------------- */
+    function initHeroSlider() {
+        var slider = document.getElementById("hero-slider");
+        var images = Array.prototype.slice.call(document.querySelectorAll(".sc-hero-img"));
+        var dots = Array.prototype.slice.call(document.querySelectorAll(".sc-hero-slide-dot"));
+        var number = document.getElementById("hero-slide-number");
+        var title = document.getElementById("hero-slide-title");
+        var previous = document.getElementById("hero-slide-prev");
+        var next = document.getElementById("hero-slide-next");
+        var captions = [
+            "BUILT FOR THE LONG RUN",
+            "PRECISION IN EVERY PASS",
+            "MADE TO FIT YOUR VISION"
+        ];
+        var current = 0;
+        var timer = null;
+        var gsap = window.gsap;
+
+        if (!slider || images.length < 2 || dots.length !== images.length) return;
+
+        function showSlide(index) {
+            var oldImage = images[current];
+            current = (index + images.length) % images.length;
+            var activeImage = images[current];
+
+            images.forEach(function (image, imageIndex) {
+                image.classList.toggle("is-active", imageIndex === current);
+            });
+            dots.forEach(function (dot, dotIndex) {
+                var active = dotIndex === current;
+                dot.classList.toggle("is-active", active);
+                dot.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+
+            if (number) number.textContent = ("0" + (current + 1)).slice(-2);
+            if (title) {
+                title.textContent = captions[current];
+                if (gsap && !prefersReducedMotion) {
+                    gsap.fromTo(title, { y: 8, opacity: 0 }, {
+                        y: 0, opacity: 1, duration: 0.35, ease: "power2.out"
+                    });
+                }
+            }
+
+            if (gsap && !prefersReducedMotion) {
+                gsap.killTweensOf(images);
+                gsap.set(images, { scale: 1.035 });
+                gsap.set(oldImage, { opacity: 0 });
+                gsap.fromTo(activeImage, { opacity: 0, scale: 1.035 }, {
+                    opacity: 1, scale: 1, duration: 0.8, ease: "power2.out"
+                });
+            }
+        }
+
+        function stopTimer() {
+            if (timer) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            if (prefersReducedMotion || document.hidden) return;
+            timer = window.setInterval(function () {
+                showSlide(current + 1);
+            }, 6500);
+        }
+
+        dots.forEach(function (dot) {
+            dot.addEventListener("click", function () {
+                showSlide(parseInt(dot.getAttribute("data-slide"), 10));
+                startTimer();
+            });
+        });
+        if (previous) {
+            previous.addEventListener("click", function () {
+                showSlide(current - 1);
+                startTimer();
+            });
+        }
+        if (next) {
+            next.addEventListener("click", function () {
+                showSlide(current + 1);
+                startTimer();
+            });
+        }
+
+        slider.addEventListener("mouseenter", stopTimer);
+        slider.addEventListener("mouseleave", startTimer);
+        slider.addEventListener("focusin", stopTimer);
+        slider.addEventListener("focusout", function (event) {
+            if (!slider.contains(event.relatedTarget)) startTimer();
+        });
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) stopTimer();
+            else startTimer();
+        });
+
+        startTimer();
+    }
+
+    /* ----------------------------------------------------------------------
+       Three.js Pointer Spark Trail
+       ---------------------------------------------------------------------- */
+    function initSparkCursor() {
+        var canvas = document.getElementById("spark-cursor-canvas");
+        var hasFinePointer = window.matchMedia &&
+            window.matchMedia("(pointer: fine)").matches;
+
+        if (prefersReducedMotion || isMobile || !hasFinePointer ||
+            typeof window.THREE === "undefined" || !canvas) return;
+
+        var THREE = window.THREE;
+        var renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            alpha: true,
+            antialias: false
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+        camera.position.z = 1;
+
+        var maxSparks = 100;
+        var positions = new Float32Array(maxSparks * 3);
+        var alphas = new Float32Array(maxSparks);
+        var sizes = new Float32Array(maxSparks);
+        var sparks = [];
+        var geometry = new THREE.BufferGeometry();
+        var positionAttribute = new THREE.BufferAttribute(positions, 3);
+        var alphaAttribute = new THREE.BufferAttribute(alphas, 1);
+        var sizeAttribute = new THREE.BufferAttribute(sizes, 1);
+
+        geometry.setAttribute("position", positionAttribute);
+        geometry.setAttribute("aAlpha", alphaAttribute);
+        geometry.setAttribute("aSize", sizeAttribute);
+
+        var material = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            vertexShader: [
+                "attribute float aAlpha;",
+                "attribute float aSize;",
+                "varying float vAlpha;",
+                "void main() {",
+                "  vAlpha = aAlpha;",
+                "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+                "  gl_PointSize = aSize;",
+                "}"
+            ].join("\n"),
+            fragmentShader: [
+                "varying float vAlpha;",
+                "void main() {",
+                "  float glow = 1.0 - smoothstep(0.08, 0.5, length(gl_PointCoord - 0.5));",
+                "  gl_FragColor = vec4(1.0, 0.47, 0.16, glow * vAlpha);",
+                "}"
+            ].join("\n")
+        });
+        var particleField = new THREE.Points(geometry, material);
+        scene.add(particleField);
+
+        var cursor = document.createElement("span");
+        cursor.className = "sc-spark-cursor";
+        cursor.setAttribute("aria-hidden", "true");
+        document.body.appendChild(cursor);
+
+        function spawnSparks(event) {
+            var x = (event.clientX / window.innerWidth) * 2 - 1;
+            var y = 1 - (event.clientY / window.innerHeight) * 2;
+            cursor.style.opacity = "1";
+            cursor.style.transform = "translate3d(" + (event.clientX - 4) + "px," +
+                (event.clientY - 4) + "px,0)";
+
+            for (var i = 0; i < 4; i++) {
+                var angle = Math.random() * Math.PI * 2;
+                var speed = 0.22 + Math.random() * 0.55;
+                var lifetime = 0.35 + Math.random() * 0.35;
+                sparks.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: lifetime,
+                    maxLife: lifetime,
+                    size: 2 + Math.random() * 3
+                });
+            }
+
+            if (sparks.length > maxSparks) {
+                sparks.splice(0, sparks.length - maxSparks);
+            }
+            requestRender();
+        }
+
+        function resize() {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        var lastTime = 0;
+        var animationFrame = null;
+        function render(time) {
+            animationFrame = null;
+            var delta = Math.min((time - lastTime) / 1000, 0.05);
+            lastTime = time;
+
+            for (var i = sparks.length - 1; i >= 0; i--) {
+                var spark = sparks[i];
+                spark.life -= delta;
+                if (spark.life <= 0) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+                spark.x += spark.vx * delta;
+                spark.y += spark.vy * delta;
+                positions[i * 3] = spark.x;
+                positions[i * 3 + 1] = spark.y;
+                positions[i * 3 + 2] = 0;
+                alphas[i] = spark.life / spark.maxLife;
+                sizes[i] = spark.size;
+            }
+
+            for (var j = sparks.length; j < maxSparks; j++) {
+                positions[j * 3] = 0;
+                positions[j * 3 + 1] = 0;
+                positions[j * 3 + 2] = 0;
+                alphas[j] = 0;
+                sizes[j] = 0;
+            }
+
+            positionAttribute.needsUpdate = true;
+            alphaAttribute.needsUpdate = true;
+            sizeAttribute.needsUpdate = true;
+            renderer.render(scene, camera);
+            if (sparks.length) {
+                animationFrame = window.requestAnimationFrame(render);
+            }
+        }
+
+        function requestRender() {
+            if (!animationFrame) {
+                animationFrame = window.requestAnimationFrame(render);
+            }
+        }
+
+        document.addEventListener("pointermove", spawnSparks, { passive: true });
+        document.addEventListener("pointerleave", function () {
+            cursor.style.opacity = "0";
+        });
+        window.addEventListener("resize", resize, { passive: true });
+    }
+
+    /* ----------------------------------------------------------------------
        GSAP + ScrollTrigger Animations (Respects prefers-reduced-motion)
        ---------------------------------------------------------------------- */
     function initAnimations() {
@@ -369,6 +628,17 @@
 
         // Skip heavy scroll triggers on small mobile screens for crisp performance
         if (typeof window.ScrollTrigger === "undefined") return;
+
+        gsap.to(".sc-hero-img", {
+            yPercent: 8,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#home",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
 
         // Generic reveal-up elements
         gsap.utils.toArray(".reveal-up").forEach(function (el) {
