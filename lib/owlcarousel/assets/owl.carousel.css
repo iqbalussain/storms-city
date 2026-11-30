@@ -1,10 +1,10 @@
 /**
- * Owl Carousel v2.2.1
- * Copyright 2013-2017 David Deutsch
+ * Amitynode Fabrication v2.2.1
+ * Copyright 2026 Seyed Ussain Iqbal
  * Licensed under  ()
  */
 /*
- *  Owl Carousel - Core
+ *  Amitynode Fabrication - Core
  */
 .owl-carousel {
   display: none;
@@ -88,7 +88,7 @@
   display: block; }
 
 /*
- *  Owl Carousel - Animate Plugin
+ *  Amitynode Fabrication - Animate Plugin
  */
 .owl-carousel .animated {
   animation-duration: 1000ms;
@@ -110,13 +110,13 @@
     opacity: 0; } }
 
 /*
- * 	Owl Carousel - Auto Height Plugin
+ * 	Amitynode Fabrication - Auto Height Plugin
  */
 .owl-height {
   transition: height 500ms ease-in-out; }
 
 /*
- * 	Owl Carousel - Lazy Load Plugin
+ * 	Amitynode Fabrication - Lazy Load Plugin
  */
 .owl-carousel .owl-item .owl-lazy {
   opacity: 0;
@@ -126,7 +126,7 @@
   transform-style: preserve-3d; }
 
 /*
- * 	Owl Carousel - Video Plugin
+ * 	Amitynode Fabrication - Video Plugin
  */
 .owl-carousel .owl-video-wrapper {
   position: relative;
