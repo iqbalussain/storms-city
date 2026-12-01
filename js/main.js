@@ -15,6 +15,7 @@
         initHeroSlider();
         initAnimations();
         initSparkCursor();
+        initAmbientSound();
     });
 
     /* ----------------------------------------------------------------------
@@ -647,5 +648,62 @@
                 });
             });
         }
+    }
+
+    /* ----------------------------------------------------------------------
+       Zero-Asset Ambient Sound Toggle (Web Audio API)
+       ---------------------------------------------------------------------- */
+    function initAmbientSound() {
+        var btn = document.getElementById("music-toggle");
+        if (!btn) return;
+
+        var ctx = null;
+        var intervalId = null;
+        var isPlaying = false;
+        var chord = [146.83, 220.0, 261.63, 329.63];
+
+        function playPadChord() {
+            if (!ctx) return;
+            var now = ctx.currentTime;
+            chord.forEach(function (freq, idx) {
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+
+                osc.type = idx % 2 === 0 ? "sine" : "triangle";
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.025, now + 1.4);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 5.8);
+            });
+        }
+
+        btn.addEventListener("click", function () {
+            if (!isPlaying) {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!ctx) ctx = new AudioCtx();
+                if (ctx.state === "suspended") ctx.resume();
+
+                playPadChord();
+                intervalId = window.setInterval(playPadChord, 5200);
+                isPlaying = true;
+                btn.setAttribute("aria-pressed", "true");
+                btn.innerHTML = '<i class="bi bi-volume-up" aria-hidden="true"></i><span>Sound: On</span>';
+            } else {
+                window.clearInterval(intervalId);
+                intervalId = null;
+                if (ctx && ctx.state === "running") ctx.suspend();
+                isPlaying = false;
+                btn.setAttribute("aria-pressed", "false");
+                btn.innerHTML = '<i class="bi bi-volume-mute" aria-hidden="true"></i><span>Sound: Off</span>';
+            }
+        });
     }
 })();

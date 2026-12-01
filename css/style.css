@@ -1200,6 +1200,12 @@ html {
     color: #081c0f;
 }
 
+.sc-action-fb:hover {
+    background: #1877f2;
+    border-color: #1877f2;
+    color: #ffffff;
+}
+
 /* Enquiry Form */
 .sc-enquiry-form {
     position: relative;
@@ -1326,7 +1332,7 @@ html {
    ========================================================================== */
 .sc-footer {
     padding-top: 4.5rem;
-    padding-bottom: 2rem;
+    padding-bottom: 6.5rem;
     background: var(--sc-black-deep);
     border-top: 1px solid var(--sc-border);
 }
@@ -1505,12 +1511,62 @@ html {
     font-weight: 600;
     font-size: 0.92rem;
     text-decoration: none;
-    transition: transform 0.25s var(--sc-ease), background-color 0.25s ease;
+    transition: transform 0.25s var(--sc-ease), background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .whatsapp-float:hover {
     color: #fff;
     background: #1eae54;
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 28px rgba(37, 211, 102, 0.38);
+}
+
+.wa-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 2px solid rgba(37, 211, 102, 0.65);
+    animation: waPulse 2.2s infinite ease-out;
+    pointer-events: none;
+}
+
+@keyframes waPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+    100% {
+        transform: scale(1.28);
+        opacity: 0;
+    }
+}
+
+.sc-music-toggle {
+    position: fixed;
+    left: 22px;
+    bottom: 22px;
+    z-index: 1020;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--sc-border-strong);
+    background: rgba(16, 19, 22, 0.9);
+    color: var(--sc-silver);
+    font-family: var(--sc-font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s var(--sc-ease);
+}
+
+.sc-music-toggle:hover,
+.sc-music-toggle[aria-pressed="true"] {
+    border-color: var(--sc-orange);
+    color: var(--sc-offwhite);
     transform: translateY(-2px);
 }
 
