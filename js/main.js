@@ -11,7 +11,7 @@
         initScrollTopAndYear();
         initServicePrefill();
         initGalleryFilterAndLightbox();
-        initWhatsAppEnquiryForm();
+        initEnquiryForm();
         initHeroSlider();
         initAnimations();
         initSparkCursor();
@@ -222,9 +222,9 @@
     }
 
     /* ----------------------------------------------------------------------
-       WhatsApp Enquiry Form Validation & Submission
+       Quotation Enquiry Form Validation & Email Submission
        ---------------------------------------------------------------------- */
-    function initWhatsAppEnquiryForm() {
+    function initEnquiryForm() {
         var form = document.getElementById("enquiry-form");
         if (!form) return;
 
@@ -290,50 +290,35 @@
                 return;
             }
 
-            var lines = [
-                ["Name", formData.get("name").trim()],
-                ["Phone", formData.get("phone").trim()],
-                ["Service", formData.get("service").trim()]
-            ];
+            var submitButton = form.querySelector('button[type="submit"]');
+            var submitLabel = submitButton.querySelector("span");
+            var originalLabel = submitLabel.textContent;
+            submitButton.disabled = true;
+            submitLabel.textContent = "Sending enquiry...";
+            statusEl.className = "sc-form-status";
+            statusEl.setAttribute("aria-busy", "true");
+            statusEl.textContent = "Sending your quotation request securely...";
 
-            var optionalFields = [
-                ["Email", formData.get("email")],
-                ["Material", formData.get("material")],
-                ["Dimensions", formData.get("dimensions")],
-                ["Quantity", formData.get("quantity")],
-                ["Deadline", formData.get("deadline")],
-                ["Drawing / Reference", formData.get("reference")]
-            ];
-
-            optionalFields.forEach(function (pair) {
-                var val = (pair[1] || "").trim();
-                if (val) lines.push([pair[0], val]);
-            });
-
-            lines.push(["Project details", formData.get("message").trim()]);
-
-            var message = "Hello Storms City, I would like to request a quote.\n\n" +
-                lines.map(function (f) { return f[0] + ": " + f[1]; }).join("\n");
-
-            var number = (form.dataset.whatsappNumber || "96876261696").replace(/\D/g, "");
-            var whatsappUrl = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
-            var newWindow = window.open(whatsappUrl, "_blank");
-
-            if (!newWindow) {
+            fetch(form.action, {
+                method: "POST",
+                body: formData,
+                headers: { Accept: "application/json" }
+            }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error("Enquiry submission failed with status " + response.status);
+                }
+                form.reset();
                 statusEl.className = "sc-form-status is-success";
-                statusEl.textContent = "Your browser blocked the popup tab. ";
-                var link = document.createElement("a");
-                link.href = whatsappUrl;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = "Tap here to open WhatsApp with your enquiry";
-                statusEl.appendChild(link);
-                return;
-            }
-
-            newWindow.opener = null;
-            statusEl.className = "sc-form-status is-success";
-            statusEl.textContent = "Your enquiry is ready in WhatsApp. Review the details there and press Send.";
+                statusEl.textContent = "Thank you. Your quotation enquiry has been sent to Storms City.";
+            }).catch(function (error) {
+                console.error("Could not send the quotation enquiry.", error);
+                statusEl.className = "sc-form-status is-error";
+                statusEl.textContent = "We couldn’t send your enquiry. Please email hassankabir207@gmail.com or call +968 7626 1696.";
+            }).then(function () {
+                statusEl.removeAttribute("aria-busy");
+                submitButton.disabled = false;
+                submitLabel.textContent = originalLabel;
+            });
         });
     }
 
@@ -442,112 +427,61 @@
     }
 
     /* ----------------------------------------------------------------------
-       Three.js Pointer Spark Trail
+       Pointer and Scroll Spark Effects
        ---------------------------------------------------------------------- */
     function initSparkCursor() {
         var canvas = document.getElementById("spark-cursor-canvas");
         var hasFinePointer = window.matchMedia &&
             window.matchMedia("(pointer: fine)").matches;
 
-        if (prefersReducedMotion || isMobile || !hasFinePointer ||
-            typeof window.THREE === "undefined" || !canvas) return;
+        if (prefersReducedMotion || !canvas) return;
 
-        var THREE = window.THREE;
-        var renderer = new THREE.WebGLRenderer({
-            canvas: canvas,
-            alpha: true,
-            antialias: false
-        });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        var context = canvas.getContext("2d");
+        if (!context) return;
 
-        var scene = new THREE.Scene();
-        var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-        camera.position.z = 1;
-
-        var maxSparks = 100;
-        var positions = new Float32Array(maxSparks * 3);
-        var alphas = new Float32Array(maxSparks);
-        var sizes = new Float32Array(maxSparks);
+        var maxSparks = 140;
         var sparks = [];
-        var geometry = new THREE.BufferGeometry();
-        var positionAttribute = new THREE.BufferAttribute(positions, 3);
-        var alphaAttribute = new THREE.BufferAttribute(alphas, 1);
-        var sizeAttribute = new THREE.BufferAttribute(sizes, 1);
+        var lastScrollY = window.scrollY;
+        var scrollDistance = 0;
+        var animationFrame = null;
+        var lastTime = 0;
 
-        geometry.setAttribute("position", positionAttribute);
-        geometry.setAttribute("aAlpha", alphaAttribute);
-        geometry.setAttribute("aSize", sizeAttribute);
-
-        var material = new THREE.ShaderMaterial({
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-            vertexShader: [
-                "attribute float aAlpha;",
-                "attribute float aSize;",
-                "varying float vAlpha;",
-                "void main() {",
-                "  vAlpha = aAlpha;",
-                "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
-                "  gl_PointSize = aSize;",
-                "}"
-            ].join("\n"),
-            fragmentShader: [
-                "varying float vAlpha;",
-                "void main() {",
-                "  float glow = 1.0 - smoothstep(0.08, 0.5, length(gl_PointCoord - 0.5));",
-                "  gl_FragColor = vec4(1.0, 0.47, 0.16, glow * vAlpha);",
-                "}"
-            ].join("\n")
-        });
-        var particleField = new THREE.Points(geometry, material);
-        scene.add(particleField);
-
-        var cursor = document.createElement("span");
-        cursor.className = "sc-spark-cursor";
-        cursor.setAttribute("aria-hidden", "true");
-        document.body.appendChild(cursor);
-
-        function spawnSparks(event) {
-            var x = (event.clientX / window.innerWidth) * 2 - 1;
-            var y = 1 - (event.clientY / window.innerHeight) * 2;
-            cursor.style.opacity = "1";
-            cursor.style.transform = "translate3d(" + (event.clientX - 4) + "px," +
-                (event.clientY - 4) + "px,0)";
-
-            for (var i = 0; i < 4; i++) {
+        function addSparks(x, y, count, upward) {
+            for (var i = 0; i < count; i++) {
                 var angle = Math.random() * Math.PI * 2;
-                var speed = 0.22 + Math.random() * 0.55;
-                var lifetime = 0.35 + Math.random() * 0.35;
+                if (upward) angle = -Math.PI + Math.random() * Math.PI;
+                var speed = upward ? 35 + Math.random() * 105 : 25 + Math.random() * 80;
+                var lifetime = 0.35 + Math.random() * 0.4;
                 sparks.push({
                     x: x,
                     y: y,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
+                    vy: Math.sin(angle) * speed - (upward ? 25 : 0),
                     life: lifetime,
                     maxLife: lifetime,
-                    size: 2 + Math.random() * 3
+                    size: 1 + Math.random() * 2.5
                 });
             }
 
             if (sparks.length > maxSparks) {
                 sparks.splice(0, sparks.length - maxSparks);
             }
-            requestRender();
+            if (!animationFrame) animationFrame = window.requestAnimationFrame(render);
         }
 
         function resize() {
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            var pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.round(window.innerWidth * pixelRatio);
+            canvas.height = Math.round(window.innerHeight * pixelRatio);
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         }
 
-        var lastTime = 0;
-        var animationFrame = null;
         function render(time) {
             animationFrame = null;
             var delta = Math.min((time - lastTime) / 1000, 0.05);
             lastTime = time;
-
+            context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            context.globalCompositeOperation = "lighter";
             for (var i = sparks.length - 1; i >= 0; i--) {
                 var spark = sparks[i];
                 spark.life -= delta;
@@ -557,40 +491,42 @@
                 }
                 spark.x += spark.vx * delta;
                 spark.y += spark.vy * delta;
-                positions[i * 3] = spark.x;
-                positions[i * 3 + 1] = spark.y;
-                positions[i * 3 + 2] = 0;
-                alphas[i] = spark.life / spark.maxLife;
-                sizes[i] = spark.size;
+                spark.vy += 45 * delta;
+                context.globalAlpha = spark.life / spark.maxLife;
+                context.fillStyle = "#ff9b55";
+                context.beginPath();
+                context.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
+                context.fill();
             }
-
-            for (var j = sparks.length; j < maxSparks; j++) {
-                positions[j * 3] = 0;
-                positions[j * 3 + 1] = 0;
-                positions[j * 3 + 2] = 0;
-                alphas[j] = 0;
-                sizes[j] = 0;
-            }
-
-            positionAttribute.needsUpdate = true;
-            alphaAttribute.needsUpdate = true;
-            sizeAttribute.needsUpdate = true;
-            renderer.render(scene, camera);
-            if (sparks.length) {
-                animationFrame = window.requestAnimationFrame(render);
-            }
+            context.globalAlpha = 1;
+            context.globalCompositeOperation = "source-over";
+            if (sparks.length) animationFrame = window.requestAnimationFrame(render);
         }
 
-        function requestRender() {
-            if (!animationFrame) {
-                animationFrame = window.requestAnimationFrame(render);
-            }
+        resize();
+        if (hasFinePointer) {
+            document.addEventListener("pointermove", function (event) {
+                addSparks(event.clientX, event.clientY, 2, false);
+            }, { passive: true });
         }
 
-        document.addEventListener("pointermove", spawnSparks, { passive: true });
-        document.addEventListener("pointerleave", function () {
-            cursor.style.opacity = "0";
-        });
+        window.addEventListener("scroll", function () {
+            var currentScrollY = window.scrollY;
+            scrollDistance += Math.abs(currentScrollY - lastScrollY);
+            lastScrollY = currentScrollY;
+            if (scrollDistance < 32) return;
+
+            var count = Math.min(7, Math.floor(scrollDistance / 32));
+            scrollDistance %= 32;
+            for (var i = 0; i < count; i++) {
+                addSparks(
+                    Math.random() * window.innerWidth,
+                    window.innerHeight * (0.15 + Math.random() * 0.7),
+                    2,
+                    true
+                );
+            }
+        }, { passive: true });
         window.addEventListener("resize", resize, { passive: true });
     }
 

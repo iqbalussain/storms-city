@@ -564,22 +564,6 @@ html {
     pointer-events: none;
 }
 
-.sc-spark-cursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 9999;
-    width: 8px;
-    height: 8px;
-    border: 1px solid rgba(255, 182, 111, 0.95);
-    border-radius: 50%;
-    background: var(--sc-orange);
-    box-shadow: 0 0 12px rgba(232, 121, 53, 0.75);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform, opacity;
-}
-
 .sc-spec-label {
     display: block;
     font-family: var(--sc-font-mono);
@@ -1218,15 +1202,45 @@ html {
 
 /* Enquiry Form */
 .sc-enquiry-form {
+    position: relative;
+    overflow: hidden;
     padding: 2.25rem;
-    background: var(--sc-black);
-    border: 1px solid var(--sc-border);
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(232, 121, 53, 0.1), transparent 38%),
+        linear-gradient(145deg, #151a1e, var(--sc-black) 58%);
+    border: 1px solid rgba(232, 121, 53, 0.34);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.sc-enquiry-form::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 64px;
+    height: 64px;
+    border-top: 2px solid var(--sc-orange);
+    border-right: 2px solid var(--sc-orange);
+    content: "";
+    opacity: 0.8;
+    pointer-events: none;
 }
 
 .sc-form-header {
+    position: relative;
     margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
+    padding: 0 0 1.25rem;
     border-bottom: 1px solid var(--sc-border);
+}
+
+.sc-form-title {
+    margin: 0.65rem 0 0.25rem;
+    color: var(--sc-offwhite);
+    font-family: var(--sc-font-display);
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    line-height: 1;
+    text-transform: uppercase;
 }
 
 .sc-form-header p {
@@ -1296,6 +1310,10 @@ html {
 
 .sc-form-status.is-error {
     color: #ff8787;
+}
+
+.sc-form-status[aria-busy="true"] {
+    color: var(--sc-orange);
 }
 
 .sc-form-status a {
